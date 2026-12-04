@@ -40,6 +40,65 @@ footer{background:var(--green);color:rgba(255,255,255,.65);padding:2rem 5%;font-
 footer a{color:var(--gold)}
 @media(max-width:600px){h1{font-size:2.2rem}h2{font-size:1.4rem}}
 </style>
+<!-- v75: pixel di Meta SOLO dopo il consenso (banner «Accept / Reject», «Cookie settings» nel piè di pagina).
+     Finché PIXEL_ID non è un numero, non compare nessun banner e non parte niente. -->
+<style>
+#il-cc{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;max-width:620px;margin:0 auto;background:#1e3a2f;color:#fff;font-family:'Inter',sans-serif;font-size:.9rem;line-height:1.55;padding:1.1rem 1.2rem;border-left:4px solid #c1aa8c;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#il-cc p{margin:0 0 .8rem}
+#il-cc a{color:#c1aa8c}
+#il-cc .il-cc-btns{display:flex;gap:.6rem;flex-wrap:wrap}
+#il-cc button{flex:1 1 8rem;font:inherit;font-weight:600;padding:.6rem 1rem;cursor:pointer;background:#fff;color:#1e3a2f;border:1px solid #fff}
+#il-cc button:focus-visible{outline:2px solid #c1aa8c;outline-offset:2px}
+</style>
+<script>
+(function(){
+  var PIXEL_ID='1827565981625862';           /* id del pixel da Events Manager, solo cifre */
+  var KEY='il-consent-v1';                 /* scelta salvata nel browser: 'granted' o 'denied' */
+  var ON_PAGE=!/privacy\.html$/i.test(location.pathname); /* sulla pagina privacy il pixel non parte */
+  if(!/^\d{6,}$/.test(PIXEL_ID))return;
+  var loaded=false;
+  function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+  function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  function load(){
+    if(loaded||!ON_PAGE)return; loaded=true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',PIXEL_ID);
+    fbq('track','PageView');
+  }
+  window.ilTrack=function(ev){if(loaded&&window.fbq)window.fbq('track',ev);};
+  function clearFbp(){
+    var h=location.hostname.replace(/^www\./,'');
+    ['_fbp','_fbc'].forEach(function(c){
+      document.cookie=c+'=; Max-Age=0; path=/';
+      document.cookie=c+'=; Max-Age=0; path=/; domain=.'+h;
+    });
+  }
+  function hide(){var b=document.getElementById('il-cc');if(b)b.remove();}
+  function show(){
+    if(document.getElementById('il-cc'))return;
+    var d=document.createElement('div');
+    d.id='il-cc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cookie choice');d.setAttribute('lang','en');
+    d.innerHTML='<p>With your consent we use the Meta pixel to measure our ads on Instagram and Facebook and to show them to people who have visited this site. It runs only if you accept. <a href="privacy.html#cookies">Privacy and cookie policy</a></p>'+
+      '<div class="il-cc-btns"><button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">Reject</button></div>';
+    d.addEventListener('click',function(e){
+      var v=e.target&&e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;
+      var before=get();set(v);hide();
+      if(v==='granted')load();
+      else{clearFbp();if(loaded||before==='granted')location.reload();}
+    });
+    document.body.appendChild(d);
+  }
+  function wire(){
+    document.querySelectorAll('.il-cookie-settings').forEach(function(a){
+      a.addEventListener('click',function(e){e.preventDefault();show();});
+    });
+    var c=get();
+    if(c==='granted')load();
+    else if(c!=='denied')show();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+</script>
 </head>
 <body>
 <header>
@@ -51,7 +110,7 @@ footer a{color:var(--gold)}
 <!-- ============================ ENGLISH ============================ -->
 <section id="en" lang="en">
 <h1>Privacy and cookie policy</h1>
-<p class="updated">Last updated: 27 November 2026</p>
+<p class="updated">Last updated: 4 December 2026</p>
 <p class="lang">English · <a href="#it">Versione italiana</a></p>
 
 <div class="summary">
@@ -59,7 +118,7 @@ footer a{color:var(--gold)}
   <ul>
     <li>We use your data to assess your application, to organise the programme and our online info sessions, and to stay in touch only if you ask us to.</li>
     <li>We do not sell your data, we do not use it for profiling and we do not take automated decisions about you.</li>
-    <li>This website uses no analytics, advertising or tracking cookies.</li>
+    <li>This website uses no analytics cookies. Only if you accept, it uses the Meta pixel to measure our ads and show them to people who have visited the site; if you do not accept, the pixel does not run.</li>
     <li>You can ask us at any time to see, correct or delete your data: write to <a href="mailto:info@iteralab.eu">info@iteralab.eu</a>.</li>
   </ul>
 </div>
@@ -95,7 +154,7 @@ footer a{color:var(--gold)}
 <h3>Emails</h3>
 <p>The messages you send us and our replies.</p>
 <h3>Your visit to the website</h3>
-<p>Like any website, ours is delivered by a hosting provider whose servers record technical data such as your IP address, your browser and the pages requested, to keep the site running and secure. See also section 10 on cookies.</p>
+<p>Like any website, ours is delivered by a hosting provider whose servers record technical data such as your IP address, your browser and the pages requested, to keep the site running and secure. If you accept the Meta pixel, Meta also receives data about your visit: see section 10.</p>
 <p>We do not ask for special categories of data, such as data about health or religious or political beliefs. Please do not include them in your CV or motivation letter.</p>
 
 <h2>4. Why we use your data, and on what legal basis</h2>
@@ -112,6 +171,7 @@ footer a{color:var(--gold)}
 <tr><td>Using close-ups and video in which you are the main subject to promote IteraLab, if you ticked that box</td><td>Your consent, Art. 6(1)(a), which you can withdraw at any time</td></tr>
 <tr><td>Sending you news of future programmes and activities, if you ticked that box</td><td>Your consent, Art. 6(1)(a), which you can withdraw at any time</td></tr>
 <tr><td>Replying to your emails</td><td>Steps taken at your request, Art. 6(1)(b), or our legitimate interest in answering, Art. 6(1)(f)</td></tr>
+<tr><td>Measuring our ads on Instagram and Facebook and showing them to people who have visited this website (Meta pixel)</td><td>Your consent, Art. 6(1)(a), which you can withdraw at any time through «Cookie settings»</td></tr>
 <tr><td>Keeping the website secure and working</td><td>Our legitimate interest, Art. 6(1)(f)</td></tr>
 <tr><td>Establishing or defending legal claims</td><td>Our legitimate interest, Art. 6(1)(f)</td></tr>
 </table></div>
@@ -129,12 +189,12 @@ footer a{color:var(--gold)}
 <p>Some platforms act as independent controllers under their own privacy policies:</p>
 <ul>
   <li><strong>LinkedIn</strong> (LinkedIn Ireland Unlimited Company), for our page and our events on LinkedIn;</li>
-  <li><strong>Meta</strong> (Meta Platforms Ireland Ltd), when you interact with our pages or ads on Instagram and Facebook. We do not install the Meta pixel on this website;</li>
+  <li><strong>Meta</strong> (Meta Platforms Ireland Ltd), when you interact with our pages or ads on Instagram and Facebook, and, only if you accept, through the Meta pixel on this website. For collecting and transmitting the pixel data we and Meta are joint controllers; Meta then processes it as an independent controller under its own policy;</li>
   <li><strong>Google</strong>, for the web fonts of this website and, if you choose to play it, the YouTube video.</li>
 </ul>
 
 <h2>6. Transfers outside the European Economic Area</h2>
-<p>Vercel and Google may process data in the United States. Where this happens, the transfer relies on the EU–US Data Privacy Framework or on the standard contractual clauses approved by the European Commission. Tally stores data in the European Union.</p>
+<p>Vercel, Google and Meta may process data in the United States. Where this happens, the transfer relies on the EU–US Data Privacy Framework or on the standard contractual clauses approved by the European Commission. Tally stores data in the European Union.</p>
 
 <h2>7. How long we keep your data</h2>
 <div class="tbl"><table>
@@ -149,6 +209,8 @@ footer a{color:var(--gold)}
 <tr><td>Photographs and video used for promotion</td><td>Until you withdraw your consent or object; we then remove them from the channels we control</td></tr>
 <tr><td>Contact details for news of future programmes</td><td>Until you withdraw your consent</td></tr>
 <tr><td>Emails</td><td>24 months from our last exchange, unless they relate to an application or contract</td></tr>
+<tr><td>Your choice in the cookie banner</td><td>Stored in your browser until you change it or clear your browser data</td></tr>
+<tr><td>Meta pixel cookie (_fbp), only if you accept</td><td>Up to 90 days; deleted from this website if you later reject</td></tr>
 </table></div>
 
 <h2>8. Your rights</h2>
@@ -168,14 +230,14 @@ footer a{color:var(--gold)}
 <p>We use no automated decision-making or profiling: every application is read and assessed by people.</p>
 
 <h2 id="cookies">10. Cookies</h2>
-<p>This website does <strong>not</strong> use cookies or similar tools for analytics, advertising or profiling, and it contains no tracking pixels (no Meta pixel, no LinkedIn Insight Tag). That is why you do not see a cookie banner.</p>
+<p>This website uses no analytics cookies and no LinkedIn Insight Tag. It uses the <strong>Meta pixel</strong> (Meta Platforms Ireland Ltd) <strong>only if you accept</strong> it in the banner. The pixel records that you visited our pages and, on the application page, that you submitted the form; it does not send Meta your name, your email or the content of your application. We use it to measure our ads on Instagram and Facebook and to show them to people who have visited the site. It sets the <code>_fbp</code> cookie, which lasts up to 90 days. If you reject, or do not choose, the pixel does not load. We keep your choice in your browser, not in a cookie, and you can change it at any time through «Cookie settings» at the bottom of every page: <a href="#" class="il-cookie-settings">Cookie settings</a>.</p>
 <p>Three services we use can still interact with your browser:</p>
 <ul>
   <li><strong>Application form.</strong> The form on the application page is provided by Tally and is embedded in the page. Tally may store technical information in your browser that the form needs to work.</li>
   <li><strong>Video.</strong> Our video is hosted on YouTube. It loads only when you press play, through YouTube's privacy-enhanced mode (youtube-nocookie.com). From that moment YouTube may store information on your device under Google's privacy policy.</li>
   <li><strong>Fonts.</strong> The fonts of this website are loaded from Google Fonts. To deliver them, Google receives your IP address; no cookies are set.</li>
 </ul>
-<p>If we ever add analytics or advertising tools, we will update this notice and ask for your consent before using them.</p>
+<p>If we add other analytics or advertising tools, we will update this notice and ask for your consent before using them.</p>
 
 <h2>11. Changes to this notice</h2>
 <p>We publish any new version on this page with its date. If a change affects the purposes or legal bases of processing, we will also tell the people concerned by email.</p>
@@ -184,7 +246,7 @@ footer a{color:var(--gold)}
 <!-- ============================ ITALIANO ============================ -->
 <section id="it" lang="it" class="part">
 <h1>Informativa su privacy e cookie</h1>
-<p class="updated">Ultimo aggiornamento: 27 novembre 2026</p>
+<p class="updated">Ultimo aggiornamento: 4 dicembre 2026</p>
 <p class="lang"><a href="#en">English version</a> · Italiano</p>
 
 <div class="summary">
@@ -192,7 +254,7 @@ footer a{color:var(--gold)}
   <ul>
     <li>Usiamo i tuoi dati per valutare la candidatura, organizzare il programma e le info session online, e per restare in contatto solo se ce lo chiedi.</li>
     <li>Non vendiamo i tuoi dati, non facciamo profilazione e non prendiamo decisioni automatizzate che ti riguardano.</li>
-    <li>Questo sito non usa cookie di statistica, pubblicità o tracciamento.</li>
+    <li>Questo sito non usa cookie di statistica. Solo se accetti, usa il pixel di Meta per misurare i nostri annunci e mostrarli a chi ha visitato il sito; se non accetti, il pixel non parte.</li>
     <li>Puoi chiederci in ogni momento di vedere, correggere o cancellare i tuoi dati scrivendo a <a href="mailto:info@iteralab.eu">info@iteralab.eu</a>.</li>
   </ul>
 </div>
@@ -228,7 +290,7 @@ footer a{color:var(--gold)}
 <h3>Email</h3>
 <p>I messaggi che ci scrivi e le nostre risposte.</p>
 <h3>La tua visita al sito</h3>
-<p>Come ogni sito, il nostro è pubblicato da un fornitore di hosting i cui server registrano dati tecnici come l'indirizzo IP, il browser e le pagine richieste, per far funzionare il sito e tenerlo sicuro. Vedi anche il punto 10 sui cookie.</p>
+<p>Come ogni sito, il nostro è pubblicato da un fornitore di hosting i cui server registrano dati tecnici come l'indirizzo IP, il browser e le pagine richieste, per far funzionare il sito e tenerlo sicuro. Se accetti il pixel di Meta, anche Meta riceve dati sulla tua visita: vedi il punto 10.</p>
 <p>Non chiediamo categorie particolari di dati, come quelli sulla salute o sulle convinzioni religiose o politiche. Ti chiediamo di non inserirli nel CV o nella lettera motivazionale.</p>
 
 <h2>4. Perché usiamo i tuoi dati e con quale base giuridica</h2>
@@ -245,6 +307,7 @@ footer a{color:var(--gold)}
 <tr><td>Usare primi piani e video in cui sei protagonista per promuovere IteraLab, se hai spuntato la casella</td><td>Il tuo consenso, art. 6.1.a, revocabile in ogni momento</td></tr>
 <tr><td>Mandarti notizie sui programmi e le attività future, se hai spuntato la casella</td><td>Il tuo consenso, art. 6.1.a, revocabile in ogni momento</td></tr>
 <tr><td>Rispondere alle tue email</td><td>Misure adottate su tua richiesta, art. 6.1.b, o il nostro legittimo interesse a rispondere, art. 6.1.f</td></tr>
+<tr><td>Misurare i nostri annunci su Instagram e Facebook e mostrarli a chi ha visitato il sito (pixel di Meta)</td><td>Il tuo consenso, art. 6.1.a, revocabile in ogni momento da «Cookie settings»</td></tr>
 <tr><td>Tenere il sito sicuro e funzionante</td><td>Il nostro legittimo interesse, art. 6.1.f</td></tr>
 <tr><td>Accertare o difendere un diritto in sede giudiziaria</td><td>Il nostro legittimo interesse, art. 6.1.f</td></tr>
 </table></div>
@@ -262,12 +325,12 @@ footer a{color:var(--gold)}
 <p>Alcune piattaforme agiscono come titolari autonomi, secondo le proprie informative:</p>
 <ul>
   <li><strong>LinkedIn</strong> (LinkedIn Ireland Unlimited Company), per la nostra pagina e i nostri eventi su LinkedIn;</li>
-  <li><strong>Meta</strong> (Meta Platforms Ireland Ltd), quando interagisci con le nostre pagine o i nostri annunci su Instagram e Facebook. Su questo sito non installiamo il pixel di Meta;</li>
+  <li><strong>Meta</strong> (Meta Platforms Ireland Ltd), quando interagisci con le nostre pagine o i nostri annunci su Instagram e Facebook e, solo se accetti, tramite il pixel di Meta su questo sito. Per la raccolta e la trasmissione dei dati del pixel noi e Meta siamo contitolari; poi Meta li tratta come titolare autonomo secondo la propria informativa;</li>
   <li><strong>Google</strong>, per i caratteri tipografici del sito e, se scegli di avviarlo, per il video su YouTube.</li>
 </ul>
 
 <h2>6. Trasferimenti fuori dallo Spazio economico europeo</h2>
-<p>Vercel e Google possono trattare dati negli Stati Uniti. In quel caso il trasferimento si basa sul Data Privacy Framework UE–USA o sulle clausole contrattuali tipo approvate dalla Commissione europea. Tally conserva i dati nell'Unione europea.</p>
+<p>Vercel, Google e Meta possono trattare dati negli Stati Uniti. In quel caso il trasferimento si basa sul Data Privacy Framework UE–USA o sulle clausole contrattuali tipo approvate dalla Commissione europea. Tally conserva i dati nell'Unione europea.</p>
 
 <h2>7. Per quanto tempo conserviamo i dati</h2>
 <div class="tbl"><table>
@@ -282,6 +345,8 @@ footer a{color:var(--gold)}
 <tr><td>Foto e video usati per la promozione</td><td>Finché non revochi il consenso o ti opponi; a quel punto li togliamo dai canali che gestiamo</td></tr>
 <tr><td>Contatti per le notizie sui programmi futuri</td><td>Finché non revochi il consenso</td></tr>
 <tr><td>Email</td><td>24 mesi dall'ultimo scambio, salvo che riguardino una candidatura o un contratto</td></tr>
+<tr><td>La tua scelta nel banner dei cookie</td><td>Salvata nel tuo browser finché non la cambi o non cancelli i dati del browser</td></tr>
+<tr><td>Cookie del pixel di Meta (_fbp), solo se accetti</td><td>Fino a 90 giorni; cancellato da questo sito se poi rifiuti</td></tr>
 </table></div>
 
 <h2>8. I tuoi diritti</h2>
@@ -301,14 +366,14 @@ footer a{color:var(--gold)}
 <p>Non usiamo processi decisionali automatizzati né profilazione: ogni candidatura è letta e valutata da persone.</p>
 
 <h2 id="cookie">10. Cookie</h2>
-<p>Questo sito <strong>non</strong> usa cookie o strumenti simili per statistiche, pubblicità o profilazione, e non contiene pixel di tracciamento (né il pixel di Meta né il LinkedIn Insight Tag). Per questo non vedi un banner dei cookie.</p>
+<p>Questo sito non usa cookie di statistica né il LinkedIn Insight Tag. Usa il <strong>pixel di Meta</strong> (Meta Platforms Ireland Ltd) <strong>solo se lo accetti</strong> nel banner. Il pixel registra che hai visitato le nostre pagine e, nella pagina di candidatura, che hai inviato il modulo; non manda a Meta il tuo nome, la tua email né il contenuto della candidatura. Lo usiamo per misurare i nostri annunci su Instagram e Facebook e per mostrarli a chi ha visitato il sito. Imposta il cookie <code>_fbp</code>, che dura fino a 90 giorni. Se rifiuti, o non scegli, il pixel non si carica. La tua scelta resta nel tuo browser, non in un cookie, e puoi cambiarla in ogni momento da «Cookie settings» in fondo a ogni pagina: <a href="#" class="il-cookie-settings">Cookie settings</a>.</p>
 <p>Tre servizi che usiamo possono comunque interagire con il tuo browser:</p>
 <ul>
   <li><strong>Modulo di candidatura.</strong> Il modulo della pagina di candidatura è fornito da Tally ed è inserito nella pagina. Tally può salvare nel browser informazioni tecniche necessarie al funzionamento del modulo.</li>
   <li><strong>Video.</strong> Il nostro video è ospitato su YouTube. Si carica solo quando premi play, in modalità di privacy avanzata (youtube-nocookie.com). Da quel momento YouTube può salvare informazioni sul tuo dispositivo secondo l'informativa di Google.</li>
   <li><strong>Caratteri tipografici.</strong> I caratteri del sito sono caricati da Google Fonts. Per fornirli Google riceve il tuo indirizzo IP; non vengono impostati cookie.</li>
 </ul>
-<p>Se un giorno aggiungeremo strumenti di statistica o pubblicità, aggiorneremo questa informativa e ti chiederemo il consenso prima di usarli.</p>
+<p>Se aggiungeremo altri strumenti di statistica o pubblicità, aggiorneremo questa informativa e ti chiederemo il consenso prima di usarli.</p>
 
 <h2>11. Modifiche</h2>
 <p>Pubblichiamo ogni nuova versione su questa pagina con la sua data. Se una modifica riguarda le finalità o le basi giuridiche del trattamento, lo comunichiamo anche per email alle persone interessate.</p>
@@ -316,7 +381,7 @@ footer a{color:var(--gold)}
 
 </main>
 <footer>
-  <p>IteraLab · <a href="index.html">www.iteralab.eu</a> · <a href="mailto:info@iteralab.eu">info@iteralab.eu</a> · © 2026 IteraLab</p>
+  <p>IteraLab · <a href="index.html">www.iteralab.eu</a> · <a href="mailto:info@iteralab.eu">info@iteralab.eu</a> · <a href="#" class="il-cookie-settings">Cookie settings</a> · © 2026 IteraLab</p>
 </footer>
 <script>
 /* v70 (+v71 per i link a Tally): porta i parametri utm_ dell'indirizzo sui link interni del sito, fino al modulo di candidatura.

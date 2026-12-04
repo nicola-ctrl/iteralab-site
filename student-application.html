@@ -144,6 +144,65 @@ footer{
   .form-frame{min-height:560px}
 }
 </style>
+<!-- v75: pixel di Meta SOLO dopo il consenso (banner «Accept / Reject», «Cookie settings» nel piè di pagina).
+     Finché PIXEL_ID non è un numero, non compare nessun banner e non parte niente. -->
+<style>
+#il-cc{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;max-width:620px;margin:0 auto;background:#1e3a2f;color:#fff;font-family:'Inter',sans-serif;font-size:.9rem;line-height:1.55;padding:1.1rem 1.2rem;border-left:4px solid #c1aa8c;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#il-cc p{margin:0 0 .8rem}
+#il-cc a{color:#c1aa8c}
+#il-cc .il-cc-btns{display:flex;gap:.6rem;flex-wrap:wrap}
+#il-cc button{flex:1 1 8rem;font:inherit;font-weight:600;padding:.6rem 1rem;cursor:pointer;background:#fff;color:#1e3a2f;border:1px solid #fff}
+#il-cc button:focus-visible{outline:2px solid #c1aa8c;outline-offset:2px}
+</style>
+<script>
+(function(){
+  var PIXEL_ID='1827565981625862';           /* id del pixel da Events Manager, solo cifre */
+  var KEY='il-consent-v1';                 /* scelta salvata nel browser: 'granted' o 'denied' */
+  var ON_PAGE=!/privacy\.html$/i.test(location.pathname); /* sulla pagina privacy il pixel non parte */
+  if(!/^\d{6,}$/.test(PIXEL_ID))return;
+  var loaded=false;
+  function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+  function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  function load(){
+    if(loaded||!ON_PAGE)return; loaded=true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',PIXEL_ID);
+    fbq('track','PageView');
+  }
+  window.ilTrack=function(ev){if(loaded&&window.fbq)window.fbq('track',ev);};
+  function clearFbp(){
+    var h=location.hostname.replace(/^www\./,'');
+    ['_fbp','_fbc'].forEach(function(c){
+      document.cookie=c+'=; Max-Age=0; path=/';
+      document.cookie=c+'=; Max-Age=0; path=/; domain=.'+h;
+    });
+  }
+  function hide(){var b=document.getElementById('il-cc');if(b)b.remove();}
+  function show(){
+    if(document.getElementById('il-cc'))return;
+    var d=document.createElement('div');
+    d.id='il-cc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cookie choice');d.setAttribute('lang','en');
+    d.innerHTML='<p>With your consent we use the Meta pixel to measure our ads on Instagram and Facebook and to show them to people who have visited this site. It runs only if you accept. <a href="privacy.html#cookies">Privacy and cookie policy</a></p>'+
+      '<div class="il-cc-btns"><button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">Reject</button></div>';
+    d.addEventListener('click',function(e){
+      var v=e.target&&e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;
+      var before=get();set(v);hide();
+      if(v==='granted')load();
+      else{clearFbp();if(loaded||before==='granted')location.reload();}
+    });
+    document.body.appendChild(d);
+  }
+  function wire(){
+    document.querySelectorAll('.il-cookie-settings').forEach(function(a){
+      a.addEventListener('click',function(e){e.preventDefault();show();});
+    });
+    var c=get();
+    if(c==='granted')load();
+    else if(c!=='denied')show();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+</script>
 </head>
 <body>
 
@@ -182,7 +241,7 @@ footer{
 </main>
 
 <footer>
-  © 2026 IteraLab. All rights reserved. · <a href="privacy.html" style="color:inherit">Privacy policy</a>
+  © 2026 IteraLab. All rights reserved. · <a href="privacy.html" style="color:inherit">Privacy policy</a> · <a href="#" class="il-cookie-settings" style="color:inherit">Cookie settings</a>
 </footer>
 
 <script>
@@ -218,6 +277,15 @@ footer{
     });
   });
 })();
+</script>
+<script>
+/* v75: quando il modulo Tally incorporato in questa pagina viene inviato, Tally lo comunica alla pagina
+   («Tally.FormSubmitted»). Se c'è il consenso, il pixel registra SubmitApplication. A Meta non va nessun dato del modulo. */
+window.addEventListener('message',function(e){
+  if(!/(^|\.)tally\.so$/i.test((function(){try{return new URL(e.origin).hostname;}catch(x){return '';}})()))return;
+  var d=e.data;if(typeof d==='string'){try{d=JSON.parse(d);}catch(x){return;}}
+  if(d&&d.event==='Tally.FormSubmitted'&&window.ilTrack)window.ilTrack('SubmitApplication');
+});
 </script>
 </body>
 </html>

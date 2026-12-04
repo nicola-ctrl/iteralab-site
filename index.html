@@ -312,6 +312,65 @@ footer a.footer-btn:hover{color:var(--gold)}
 .vmodal-cap{color:rgba(255,255,255,.75);font-size:.85rem;text-align:center;margin-top:.9rem}
 @media(max-width:860px){.hero-logo{display:flex;align-items:flex-start}.hero-logo img{display:none}.hero-event{align-items:flex-start;text-align:left;width:100%}}
 </style>
+<!-- v75: pixel di Meta SOLO dopo il consenso (banner «Accept / Reject», «Cookie settings» nel piè di pagina).
+     Finché PIXEL_ID non è un numero, non compare nessun banner e non parte niente. -->
+<style>
+#il-cc{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:9999;max-width:620px;margin:0 auto;background:#1e3a2f;color:#fff;font-family:'Inter',sans-serif;font-size:.9rem;line-height:1.55;padding:1.1rem 1.2rem;border-left:4px solid #c1aa8c;box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#il-cc p{margin:0 0 .8rem}
+#il-cc a{color:#c1aa8c}
+#il-cc .il-cc-btns{display:flex;gap:.6rem;flex-wrap:wrap}
+#il-cc button{flex:1 1 8rem;font:inherit;font-weight:600;padding:.6rem 1rem;cursor:pointer;background:#fff;color:#1e3a2f;border:1px solid #fff}
+#il-cc button:focus-visible{outline:2px solid #c1aa8c;outline-offset:2px}
+</style>
+<script>
+(function(){
+  var PIXEL_ID='1827565981625862';           /* id del pixel da Events Manager, solo cifre */
+  var KEY='il-consent-v1';                 /* scelta salvata nel browser: 'granted' o 'denied' */
+  var ON_PAGE=!/privacy\.html$/i.test(location.pathname); /* sulla pagina privacy il pixel non parte */
+  if(!/^\d{6,}$/.test(PIXEL_ID))return;
+  var loaded=false;
+  function get(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+  function set(v){try{localStorage.setItem(KEY,v);}catch(e){}}
+  function load(){
+    if(loaded||!ON_PAGE)return; loaded=true;
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init',PIXEL_ID);
+    fbq('track','PageView');
+  }
+  window.ilTrack=function(ev){if(loaded&&window.fbq)window.fbq('track',ev);};
+  function clearFbp(){
+    var h=location.hostname.replace(/^www\./,'');
+    ['_fbp','_fbc'].forEach(function(c){
+      document.cookie=c+'=; Max-Age=0; path=/';
+      document.cookie=c+'=; Max-Age=0; path=/; domain=.'+h;
+    });
+  }
+  function hide(){var b=document.getElementById('il-cc');if(b)b.remove();}
+  function show(){
+    if(document.getElementById('il-cc'))return;
+    var d=document.createElement('div');
+    d.id='il-cc';d.setAttribute('role','dialog');d.setAttribute('aria-label','Cookie choice');d.setAttribute('lang','en');
+    d.innerHTML='<p>With your consent we use the Meta pixel to measure our ads on Instagram and Facebook and to show them to people who have visited this site. It runs only if you accept. <a href="privacy.html#cookies">Privacy and cookie policy</a></p>'+
+      '<div class="il-cc-btns"><button type="button" data-v="granted">Accept</button><button type="button" data-v="denied">Reject</button></div>';
+    d.addEventListener('click',function(e){
+      var v=e.target&&e.target.getAttribute&&e.target.getAttribute('data-v');if(!v)return;
+      var before=get();set(v);hide();
+      if(v==='granted')load();
+      else{clearFbp();if(loaded||before==='granted')location.reload();}
+    });
+    document.body.appendChild(d);
+  }
+  function wire(){
+    document.querySelectorAll('.il-cookie-settings').forEach(function(a){
+      a.addEventListener('click',function(e){e.preventDefault();show();});
+    });
+    var c=get();
+    if(c==='granted')load();
+    else if(c!=='denied')show();
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',wire);else wire();
+})();
+</script>
 </head>
 <body>
 
@@ -833,7 +892,7 @@ footer a.footer-btn:hover{color:var(--gold)}
     <a class="foot-soc" href="https://www.facebook.com/1339938202531213" target="_blank" rel="noopener" aria-label="IteraLab on Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.09 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.97h-1.51c-1.49 0-1.96.93-1.96 1.89v2.25h3.33l-.53 3.49h-2.8V24C19.61 23.09 24 18.1 24 12.07z"/></svg></a>
     <a class="foot-soc" href="https://www.instagram.com/iteralab.eu/" target="_blank" rel="noopener" aria-label="IteraLab on Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41-.56-.22-.96-.48-1.38-.9-.42-.42-.68-.82-.9-1.38-.16-.42-.36-1.06-.41-2.23-.06-1.27-.07-1.65-.07-4.85s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41 1.27-.06 1.65-.07 4.85-.07M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.13 1.38C1.35 2.68.93 3.35.63 4.14.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.13.67.67 1.34 1.08 2.13 1.38.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56.79-.3 1.46-.71 2.13-1.38.67-.67 1.08-1.34 1.38-2.13.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91-.3-.79-.71-1.46-1.38-2.13C21.32 1.35 20.65.93 19.86.63c-.76-.3-1.64-.5-2.91-.56C15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zm0 10.16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm7.85-10.4a1.44 1.44 0 1 1-2.88 0 1.44 1.44 0 0 1 2.88 0z"/></svg></a>
   </p>
-  <p style="margin-top:.4rem;font-size:.76rem;color:rgba(255,255,255,.35)"><a href="privacy.html" style="color:inherit">Privacy policy</a> · <a href="privacy.html#cookies" style="color:inherit">Cookie policy</a> · © 2026 IteraLab</p>
+  <p style="margin-top:.4rem;font-size:.76rem;color:rgba(255,255,255,.35)"><a href="privacy.html" style="color:inherit">Privacy policy</a> · <a href="privacy.html#cookies" style="color:inherit">Cookie policy</a> · <a href="#" class="il-cookie-settings" style="color:inherit">Cookie settings</a> · © 2026 IteraLab</p>
 </footer>
 
 <!-- VIDEO (v48): YouTube si carica solo quando si preme play (youtube-nocookie) -->
