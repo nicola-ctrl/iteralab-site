@@ -403,7 +403,7 @@ footer a.footer-btn:hover{color:var(--gold)}
     </div>
   </div>
     <div class="hero-logo"><img src="assets/images/logo-hero-light.webp" alt="IteraLab"/>
-      <a class="hero-event" href="https://tally.so/r/DqN1Kq?utm_source=website&amp;utm_campaign=hero" target="_blank" rel="noopener">
+      <a class="hero-event" href="info-session.html?utm_source=website&amp;utm_campaign=hero" data-utm-fallback>
         <span class="he-label">Online info session</span>
         <span class="he-date">Monday 18 January</span>
         <span class="he-time">17:30–18:30 Brussels time · in Italian</span>
@@ -940,6 +940,9 @@ footer a.footer-btn:hover{color:var(--gold)}
     }
     if(u.origin!==location.origin)return;
     if(!/(\.html?$|\/$)/i.test(u.pathname))return;
+    /* v77: un link interno con un utm di riserva (data-utm-fallback, es. il riquadro della info session) si comporta
+       come i link a Tally della v71: se la pagina porta una coda utm_, vale quella. */
+    if(a.hasAttribute('data-utm-fallback'))Array.from(u.searchParams.keys()).forEach(function(n){if(/^utm_/i.test(n))u.searchParams.delete(n);});
     k.forEach(function(p){if(!u.searchParams.has(p[0]))u.searchParams.set(p[0],p[1]);});
     a.setAttribute('href',u.pathname.replace(/^\//,'')+u.search+u.hash);
   });
